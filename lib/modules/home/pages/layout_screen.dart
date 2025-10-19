@@ -1,53 +1,83 @@
 import 'package:flutter/material.dart';
-import 'package:news_online_c16/core/api/api_manager.dart';
+import 'package:news_online_c16/core/constant/category_data.dart';
 import 'package:news_online_c16/core/theme/app_colors.dart';
+import 'package:news_online_c16/modules/home/pages/news_screen.dart';
 
-class LayoutScreen extends StatelessWidget {
+import '../widgets/category_widget.dart';
+
+class LayoutScreen extends StatefulWidget {
   LayoutScreen({super.key});
 
+  @override
+  State<LayoutScreen> createState() => _LayoutScreenState();
+}
+
+class _LayoutScreenState extends State<LayoutScreen> {
+  CategoryData? selectedCategory;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.black,
-      body: Column(
-        children: [
-          Expanded(
-            child: FutureBuilder(
-              future: ApiManager.getNews(),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(
-                    child: CircularProgressIndicator(
-                      color: Colors.white,
-                    ),
-                  );
-                } else if (snapshot.hasError) {
-                  return Center(
-                      child: Text(
-                    snapshot.error.toString(),
-                    style: const TextStyle(color: Colors.white),
-                  ));
-                }else{
-                  var articles = snapshot.data??[];
-                  return ListView.builder(itemBuilder: (context, index) {
-                    return Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Column(
-                        children: [
-                          Image.network(articles[index].urlToImage??""),
-                          Text(articles[index].title??"",style: const TextStyle(
-                            color: Colors.white
-                          ),),
-                        ],
-                      ),
-                    );
-                  },);
-                }
-              },
-            ),
-          )
-        ],
+      appBar: AppBar(
+        iconTheme: const IconThemeData(color: AppColors.white),
+        centerTitle: true,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        title: Text(
+          selectedCategory?.name ?? "Home",
+          style: const TextStyle(color: AppColors.white),
+        ),
+        actions: const [Icon(Icons.search)],
       ),
+      drawer: Drawer(
+        backgroundColor: AppColors.black,
+        child: Column(
+          children: [
+            const DrawerHeader(
+              decoration: BoxDecoration(color: AppColors.white),
+              child: Center(
+                child: Text(
+                  "News",
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 34),
+                ),
+              ),
+            ),
+            ListTile(
+              onTap: () {
+                Navigator.pop(context);
+                selectedCategory = null;
+                setState(() {});
+              },
+              trailing: const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: AppColors.white,
+              ),
+              title: const Text(
+                "Go to Home",
+                style: TextStyle(color: AppColors.white),
+              ),
+            )
+          ],
+        ),
+      ),
+      body: selectedCategory == null
+          ? Expanded(
+              child: ListView.builder(
+                itemCount: CategoryData.categories.length,
+                itemBuilder: (context, index) {
+                  var category = CategoryData.categories[index];
+                  return CategoryWidget(
+                    onNavigate: (value) {
+                      selectedCategory = value;
+                      setState(() {});
+                    },
+                    category: category,
+                    isLeft: index % 2 == 0,
+                  );
+                },
+              ),
+            )
+          : NewsScreen(category: selectedCategory!,),
     );
   }
 }
