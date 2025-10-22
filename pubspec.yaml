@@ -39,6 +39,7 @@ dependencies:
   dio:
   cached_network_image:
   provider:
+  flutter_bloc:
 
 dev_dependencies:
   flutter_test:

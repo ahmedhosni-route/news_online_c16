@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:news_online_c16/core/constant/category_data.dart';
 import 'package:news_online_c16/core/theme/app_colors.dart';
+import 'package:news_online_c16/modules/home/cubit/cubit.dart';
+import 'package:news_online_c16/modules/home/cubit/state.dart';
 import 'package:news_online_c16/modules/home/pages/news_screen.dart';
 import 'package:news_online_c16/modules/home/view_model/view_model.dart';
 import 'package:provider/provider.dart';
@@ -15,20 +18,13 @@ class LayoutScreen extends StatefulWidget {
 }
 
 class _LayoutScreenState extends State<LayoutScreen> {
- late HomeViewModel viewModel;
-
- @override
-  void initState() {
-    super.initState();
-    viewModel = HomeViewModel();
-  }
-
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (context) => viewModel,
-      child: Consumer<HomeViewModel>(
-        builder: (context, value, child) {
+    return BlocProvider(
+      create: (context) => NewsCubit(),
+      child: BlocBuilder<NewsCubit, NewsState>(
+        builder: (context, state) {
+          var cubit = context.watch<NewsCubit>();
           return Scaffold(
             backgroundColor: AppColors.black,
             appBar: AppBar(
@@ -37,10 +33,14 @@ class _LayoutScreenState extends State<LayoutScreen> {
               backgroundColor: Colors.transparent,
               surfaceTintColor: Colors.transparent,
               title: Text(
-                viewModel.selectedCategory?.name ?? "Home",
+                cubit.selectedCategory?.name ?? "Home",
                 style: const TextStyle(color: AppColors.white),
               ),
-              actions: const [Icon(Icons.search)],
+              actions:  [InkWell(
+                  onTap: () {
+                    cubit.changeState();
+                  },
+                  child: Icon(Icons.search))],
             ),
             drawer: Drawer(
               backgroundColor: AppColors.black,
@@ -51,14 +51,15 @@ class _LayoutScreenState extends State<LayoutScreen> {
                     child: Center(
                       child: Text(
                         "News",
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 34),
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 34),
                       ),
                     ),
                   ),
                   ListTile(
                     onTap: () {
                       Navigator.pop(context);
-                      viewModel.setCategoryNull();
+                      cubit.setCategoryNull();
                     },
                     trailing: const Icon(
                       Icons.arrow_forward_ios_rounded,
@@ -72,18 +73,18 @@ class _LayoutScreenState extends State<LayoutScreen> {
                 ],
               ),
             ),
-            body: viewModel.selectedCategory == null
+            body: cubit.selectedCategory == null
                 ? ListView.builder(
-                  itemCount: CategoryData.categories.length,
-                  itemBuilder: (context, index) {
-                    var category = CategoryData.categories[index];
-                    return CategoryWidget(
-                      onNavigate:viewModel.onSelectedCategory,
-                      category: category,
-                      isLeft: index % 2 == 0,
-                    );
-                  },
-                )
+                    itemCount: CategoryData.categories.length,
+                    itemBuilder: (context, index) {
+                      var category = CategoryData.categories[index];
+                      return CategoryWidget(
+                        onNavigate: cubit.onSelectedCategory,
+                        category: category,
+                        isLeft: index % 2 == 0,
+                      );
+                    },
+                  )
                 : NewsScreen(),
           );
         },
