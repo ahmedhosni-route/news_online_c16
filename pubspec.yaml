@@ -38,6 +38,7 @@ dependencies:
   animate_do:
   dio:
   cached_network_image:
+  provider:
 
 dev_dependencies:
   flutter_test:

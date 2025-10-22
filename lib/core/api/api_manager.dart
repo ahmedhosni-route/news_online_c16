@@ -5,7 +5,7 @@ import 'package:news_online_c16/core/theme/app_colors.dart';
 import 'package:news_online_c16/main.dart';
 
 class ApiManager {
-  static final _dio = Dio(
+   final _dio = Dio(
     BaseOptions(
       followRedirects: false,
       baseUrl: "https://newsapi.org/v2/",
@@ -34,7 +34,7 @@ class ApiManager {
     ),
   );
 
-  static Future<List<Articles>> getNews(String sourceId) async {
+   Future<List<Articles>> getNews(String sourceId) async {
     try {
       var response = await _dio.get("everything?sources=$sourceId");
       if (response.statusCode == 200) {
@@ -50,7 +50,7 @@ class ApiManager {
     }
   }
 
-  static Future<List<Source>> getSources(String categoryId) async {
+   Future<List<Source>> getSources(String categoryId) async {
     try {
       var response = await _dio.get("top-headlines/sources",
           queryParameters: {"category": categoryId});
